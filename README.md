@@ -333,13 +333,18 @@ BadApiTest/
 | DELETE | `/api/v1/books/{id}` | Delete a book |
 
 # Other Improvements
-- Validation in service layer
+- Validation in service layer. Currently not tested because dataannotations are on book.
+- Only locking in Add and Delete -reads could be unpredictable if add/delete happen at the same time. Add lock (_lock) { ... } around GetAll and GetById
 - Async/Await if using blocking external resources (e.g. db)
 - DTOs if app complexity increases
 - Authentication & Authorization (on CRUD methods especially) - [Authorize]
 - HTTPS redirection, XSS etc
-- Integration tests for controller (e.g., with WebApplicationFactory, mock service) to verify HTTP responses.
+- Integration tests for controller (e.g., with WebApplicationFactory, mock service) to verify HTTP responses. Test that deleting a missing book returns 404 for example.
 - Fix Id generation gaps (if needed/desired?)
 - Swagger docs integration
-- Database - EF core
+- Change List to a ConcurrentDictionary to improve Find performance and thread safety, or switch to a database - EF core
+- Initialisation of _nextId. Seed data can change, which may break the initial value. Instead: private static int _nextId = _books.Count == 0 ? 0 : _books.Max(b => b.Id);
+- options.ApiVersionReader = new UrlSegmentApiVersionReader();
+- Pagination validation tests - page <1, pageSize < 1, pageSize > 100
+- Concurrency tests, e.g. run 50 tasks calling Add and assert
 
