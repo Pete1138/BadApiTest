@@ -186,6 +186,108 @@ namespace BadApiTest.Tests
             Assert.That(addedBook.Title, Is.EqualTo(string.Empty));
         }
 
+        [Test]
+        public void Add_WithDuplicateTitleAndAuthor_ThrowsDuplicateBookException()
+        {
+            var book = new Book
+            {
+                Title = "The Great Gatsby",
+                Author = "F. Scott Fitzgerald",
+                Price = 15.00m
+            };
+
+            Assert.Throws<DuplicateBookException>(() => _bookService.Add(book));
+        }
+
+        [Test]
+        public void Add_WithDuplicateTitleAndAuthor_CaseInsensitive_ThrowsDuplicateBookException()
+        {
+            var book = new Book
+            {
+                Title = "THE GREAT GATSBY",
+                Author = "f. scott fitzgerald",
+                Price = 15.00m
+            };
+
+            Assert.Throws<DuplicateBookException>(() => _bookService.Add(book));
+        }
+
+        [Test]
+        public void Add_WithDuplicateTitleAndAuthor_DifferentSpacing_ThrowsDuplicateBookException()
+        {
+            var book = new Book
+            {
+                Title = "The  Great   Gatsby",
+                Author = "F.   Scott   Fitzgerald",
+                Price = 15.00m
+            };
+
+            Assert.Throws<DuplicateBookException>(() => _bookService.Add(book));
+        }
+
+        [Test]
+        public void Add_WithDuplicateTitleAndAuthor_DifferentPunctuation_ThrowsDuplicateBookException()
+        {
+            var book = new Book
+            {
+                Title = "The Great Gatsby!",
+                Author = "F Scott Fitzgerald",
+                Price = 15.00m
+            };
+
+            Assert.Throws<DuplicateBookException>(() => _bookService.Add(book));
+        }
+
+        [Test]
+        public void Add_WithSameTitleDifferentAuthor_AddsSuccessfully()
+        {
+            var book = new Book
+            {
+                Title = "The Great Gatsby",
+                Author = "Different Author",
+                Price = 15.00m
+            };
+
+            var addedBook = _bookService.Add(book);
+
+            Assert.That(addedBook, Is.Not.Null);
+            Assert.That(addedBook.Id, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void Add_WithSameAuthorDifferentTitle_AddsSuccessfully()
+        {
+            var book = new Book
+            {
+                Title = "Different Title",
+                Author = "F. Scott Fitzgerald",
+                Price = 15.00m
+            };
+
+            var addedBook = _bookService.Add(book);
+
+            Assert.That(addedBook, Is.Not.Null);
+            Assert.That(addedBook.Id, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void DuplicateBookException_ContainsTitleAndAuthor()
+        {
+            var book = new Book
+            {
+                Title = "The Great Gatsby",
+                Author = "F. Scott Fitzgerald",
+                Price = 15.00m
+            };
+
+            var exception = Assert.Throws<DuplicateBookException>(() => _bookService.Add(book));
+
+            Assert.That(exception!.Title, Is.EqualTo("The Great Gatsby"));
+            Assert.That(exception.Author, Is.EqualTo("F. Scott Fitzgerald"));
+            Assert.That(exception.Message, Does.Contain("The Great Gatsby"));
+            Assert.That(exception.Message, Does.Contain("F. Scott Fitzgerald"));
+        }
+
         #endregion
 
         #region Delete Tests

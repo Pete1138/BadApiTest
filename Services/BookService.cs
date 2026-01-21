@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using BadApiTest.Exceptions;
 using BadApiTest.Models;
 
@@ -21,6 +22,27 @@ namespace BookstoreApi.Services
         }
 
         private const int MaxPageSize = 100;
+
+        private static string NormalizeForComparison(string input)
+        {
+            if (string.IsNullOrEmpty(input))
+            {
+                return string.Empty;
+            }
+            var noPunctuation = Regex.Replace(input, @"[\p{P}\p{S}]", "");
+            var noSpaces = Regex.Replace(noPunctuation, @"\s+", "");
+            return noSpaces.ToLowerInvariant();
+        }
+
+        private bool BookExistsByTitleAndAuthor(string title, string author)
+        {
+            var normalizedTitle = NormalizeForComparison(title);
+            var normalizedAuthor = NormalizeForComparison(author);
+
+            return _books.Exists(b =>
+                NormalizeForComparison(b.Title) == normalizedTitle &&
+                NormalizeForComparison(b.Author) == normalizedAuthor);
+        }
 
         public PagedResult<Book> GetAll(int page = 1, int pageSize = 10)
         {
@@ -75,6 +97,13 @@ namespace BookstoreApi.Services
                     _logger.LogWarning("Attempted to add book with existing ID {BookId}", book.Id);
                     throw new BookAlreadyExistsException(book.Id);
                 }
+
+                if (BookExistsByTitleAndAuthor(book.Title, book.Author))
+                {
+                    _logger.LogWarning("Attempted to add duplicate book '{Title}' by '{Author}'", book.Title, book.Author);
+                    throw new DuplicateBookException(book.Title, book.Author);
+                }
+
                 book.Id = Interlocked.Increment(ref _nextId);
                 _books.Add(book);
             }

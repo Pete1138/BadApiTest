@@ -36,6 +36,7 @@ namespace BadApiTest.Middleware
             {
                 BookNotFoundException ex => (HttpStatusCode.NotFound, ex.Message),
                 BookAlreadyExistsException ex => (HttpStatusCode.Conflict, ex.Message),
+                DuplicateBookException ex => (HttpStatusCode.Conflict, ex.Message),
                 InvalidPaginationException ex => (HttpStatusCode.BadRequest, ex.Message),
                 _ => (HttpStatusCode.InternalServerError, "An error occurred while processing your request.")
             };
