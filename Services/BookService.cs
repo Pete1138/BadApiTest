@@ -1,4 +1,3 @@
-using BadApiTest;
 using BadApiTest.Exceptions;
 using BadApiTest.Models;
 

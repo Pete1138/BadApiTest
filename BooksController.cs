@@ -1,5 +1,5 @@
 using Asp.Versioning;
-using BadApiTest;
+using BadApiTest.Models;
 using BookstoreApi.Services;
 using Microsoft.AspNetCore.Mvc;
 
